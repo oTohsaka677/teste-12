@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Fichas - Ordem Paranormal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e1e2e, #2d2d42);
+            color: #fff;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            border: 2px solid #ff6b6b;
+        }
+
+        .header h1 {
+            color: #ff6b6b;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(255, 107, 107, 0.5);
+        }
+
+        .login-section {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border: 1px solid #333;
+        }
+
+        .user-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #ff6b6b, #ff8e8e);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 5px 15px rgba(78, 205, 196, 0.4);
+        }
+
+        .character-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .character-card {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 15px;
+            overflow: hidden;
+            border: 2px solid #333;
+            transition: all 0.3s ease;
+        }
+
+        .character-card:hover {
+            transform: translateY(-5px);
+            border-color: #ff6b6b;
+            box-shadow: 0 10px 30px rgba(255, 107, 107, 0.2);
+        }
+
+        .character-banner {
+            height: 120px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .character-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 4px solid #fff;
+            position: absolute;
+            bottom: -40px;
+            left: 20px;
+            background: #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .character-info {
+            padding: 50px 20px 20px;
+        }
+
+        .character-name {
+            font-size: 1.4em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #ff6b6b;
+        }
+
+        .character-details {
+            color: #ccc;
+            line-height: 1.6;
+        }
+
+        .race-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .race-humano { background: #4ecdc4; }
+        .race-kaiju { background: #ff6b6b; }
+        .race-demonio { background: #8b5cf6; }
+        .race-cyborg { background: #10b981; }
+        .race-mutante { background: #f59e0b; }
+
+        .empty-slot {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px dashed #666;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            text-align: center;
+            min-height: 250px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #2d2d42, #1e1e2e);
+            margin: 2% auto;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 2px solid #ff6b6b;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #ff6b6b;
+            font-weight: bold;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 2px solid #333;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-size: 16px;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #ff6b6b;
+        }
+
+        .skill-tree {
+            display: none;
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+        }
+
+        .skill-tree.active {
+            display: block;
+        }
+
+        .skill-tree h3 {
+            color: #ff6b6b;
+            margin-bottom: 15px;
+        }
+
+        .skill-branches {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .skill-branch {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid #333;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .skill-branch:hover {
+            border-color: #ff6b6b;
+            transform: scale(1.02);
+        }
+
+        .skill-branch.selected {
+            border-color: #4ecdc4;
+            background: rgba(78, 205, 196, 0.2);
+        }
+
+        .close {
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #ff6b6b;
+        }
+
+        .close:hover {
+            opacity: 0.7;
+        }
+
+        .tab-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid #333;
+            border-radius: 8px;
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            background: #ff6b6b;
+            border-color: #ff6b6b;
+        }
+
+        .points-display {
+            background: rgba(255, 107, 107, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .master-view {
+            background: rgba(78, 205, 196, 0.1);
+            border: 2px solid #4ecdc4;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🕸️ Sistema de Fichas - Ordem Paranormal</h1>
+            <p>Gerencie seus personagens e suas habilidades</p>
+        </div>
+
+        <div class="login-section">
+            <div class="user-info">
+                <div>
+                    <span>Usuário: <strong id="currentUser">Visitante</strong></span>
+                    <span id="userType" style="margin-left: 20px; padding: 5px 10px; background: #333; border-radius: 15px;">Player</span>
+                </div>
+                <div>
+                    <button class="btn" onclick="toggleUserType()">Alternar Mestre/Player</button>
+                    <button class="btn btn-secondary" onclick="login()">Login</button>
+                </div>
+            </div>
+            <div id="masterView" class="master-view" style="display: none;">
+                <h3>🎲 Visão do Mestre</h3>
+                <p>Você pode visualizar e editar todas as fichas dos players.</p>
+            </div>
+        </div>
+
+        <div class="tab-buttons">
+            <button class="tab-btn active" onclick="showTab('myChars')">Minhas Fichas</button>
+            <button class="tab-btn" id="allCharsTab" onclick="showTab('allChars')" style="display: none;">Todas as Fichas</button>
+        </div>
+
+        <div id="myCharsTab">
+            <h2>🎭 Suas Fichas de Personagem</h2>
+            <div class="character-grid" id="characterGrid">
+                <!-- Fichas serão inseridas aqui -->
+            </div>
+        </div>
+
+        <div id="allCharsTab" style="display: none;">
+            <h2>📚 Todas as Fichas (Visão do Mestre)</h2>
+            <div class="character-grid" id="allCharacterGrid">
+                <!-- Todas as fichas serão inseridas aqui -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para criar/editar personagem -->
+    <div id="characterModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2 id="modalTitle">Criar Novo Personagem</h2>
+            
+            <form id="characterForm">
+                <div class="form-group">
+                    <label for="charName">Nome do Personagem:</label>
+                    <input type="text" id="charName" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="charAge">Idade:</label>
+                    <input type="number" id="charAge" min="1" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="charHeight">Altura (cm):</label>
+                    <input type="number" id="charHeight" min="1" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="charWeight">Peso (kg):</label>
+                    <input type="number" id="charWeight" min="1" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="charRace">Raça:</label>
+                    <select id="charRace" onchange="showSkillTree()" required>
+                        <option value="">Selecione uma raça</option>
+                        <option value="humano">Humano</option>
+                        <option value="kaiju">Kaiju</option>
+                        <option value="demonio">Demônio</option>
+                        <option value="cyborg">Cyborg</option>
+                        <option value="mutante">Mutante</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="charAvatar">Foto do Personagem (URL):</label>
+                    <input type="url" id="charAvatar" placeholder="https://exemplo.com/foto.jpg">
+                </div>
+
+                <div class="form-group">
+                    <label for="charBanner">Banner (URL):</label>
+                    <input type="url" id="charBanner" placeholder="https://exemplo.com/banner.jpg">
+                </div>
+
+                <!-- Árvore de Habilidades -->
+                <div id="skillTreeContainer" class="skill-tree">
+                    <h3>🌳 Árvore de Habilidades</h3>
+                    <div class="points-display">
+                        <strong>Pontos Disponíveis: <span id="availablePoints">10</span></strong>
+                    </div>
+                    <p>Escolha um caminho para seu personagem. <strong>Atenção:</strong> Esta escolha é permanente!</p>
+                    
+                    <div class="skill-branches" id="skillBranches">
+                        <!-- Ramos serão inseridos dinamicamente -->
+                    </div>
+                    
+                    <input type="hidden" id="selectedBranch" value="">
+                </div>
+
+                <div style="text-align: center; margin-top: 30px;">
+                    <button type="submit" class="btn">Salvar Personagem</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Dados simulados
+        let currentUser = 'Player1';
+        let isMaster = false;
+        let characters = {};
+        let editingCharIndex = -1;
+
+        // Árvores de habilidades por raça
+        const skillTrees = {
+            humano: {
+                fisico: { name: 'Físico', desc: 'Força bruta e resistência aprimoradas', icon: '💪' },
+                mente: { name: 'Mente', desc: 'Inteligência e percepção aguçadas', icon: '🧠' },
+                utilitario: { name: 'Utilitário', desc: 'Habilidades práticas e versáteis', icon: '🔧' }
+            },
+            kaiju: {
+                fisico: { name: 'Destruição', desc: 'Poder destrutivo colossal', icon: '🦖' },
+                mente: { name: 'Instinto', desc: 'Instintos primordiais aguçados', icon: '👁️' },
+                utilitario: { name: 'Adaptação', desc: 'Adaptação ao ambiente', icon: '🛡️' }
+            },
+            demonio: {
+                fisico: { name: 'Fúria', desc: 'Força demoníaca desenfreada', icon: '👹' },
+                mente: { name: 'Manipulação', desc: 'Controle mental e ilusões', icon: '🎭' },
+                utilitario: { name: 'Sombras', desc: 'Controle das trevas', icon: '🌑' }
+            },
+            cyborg: {
+                fisico: { name: 'Mecânico', desc: 'Aprimoramentos cibernéticos', icon: '🤖' },
+                mente: { name: 'Digital', desc: 'Interface com tecnologia', icon: '💻' },
+                utilitario: { name: 'Sistemas', desc: 'Controle de sistemas', icon: '⚙️' }
+            },
+            mutante: {
+                fisico: { name: 'Evolução', desc: 'Mutações físicas adaptativas', icon: '🧬' },
+                mente: { name: 'Psíquico', desc: 'Poderes mentais mutantes', icon: '🌀' },
+                utilitario: { name: 'Metamorfose', desc: 'Transformações corporais', icon: '🔄' }
+            }
+        };
+
+        // Inicialização
+        window.onload = function() {
+            if (!characters[currentUser]) {
+                characters[currentUser] = [];
+            }
+            updateUserInfo();
+            renderCharacters();
+        };
+
+        function updateUserInfo() {
+            document.getElementById('currentUser').textContent = currentUser;
+            document.getElementById('userType').textContent = isMaster ? 'Mestre' : 'Player';
+            document.getElementById('userType').style.background = isMaster ? '#4ecdc4' : '#333';
+            
+            if (isMaster) {
+                document.getElementById('masterView').style.display = 'block';
+                document.getElementById('allCharsTab').style.display = 'inline-block';
+            } else {
+                document.getElementById('masterView').style.display = 'none';
+                document.getElementById('allCharsTab').style.display = 'none';
+                showTab('myChars');
+            }
+        }
+
+        function toggleUserType() {
+            isMaster = !isMaster;
+            updateUserInfo();
+            renderCharacters();
+        }
+
+        function login() {
+            const newUser = prompt('Digite o nome de usuário:', currentUser);
+            if (newUser && newUser.trim()) {
+                currentUser = newUser.trim();
+                if (!characters[currentUser]) {
+                    characters[currentUser] = [];
+                }
+                updateUserInfo();
+                renderCharacters();
+            }
+        }
+
+        function showTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            if (tab === 'myChars') {
+                document.querySelector('[onclick="showTab(\'myChars\')"]').classList.add('active');
+                document.getElementById('myCharsTab').style.display = 'block';
+                document.getElementById('allCharsTab').style.display = 'none';
+                renderCharacters();
+            } else {
+                document.querySelector('[onclick="showTab(\'allChars\')"]').classList.add('active');
+                document.getElementById('myCharsTab').style.display = 'none';
+                document.getElementById('allCharsTab').style.display = 'block';
+                renderAllCharacters();
+            }
+        }
+
+        function renderCharacters() {
+            const grid = document.getElementById('characterGrid');
+            const userChars = characters[currentUser] || [];
+            
+            grid.innerHTML = '';
+
+            // Renderizar personagens existentes
+            userChars.forEach((char, index) => {
+                const card = createCharacterCard(char, index, false);
+                grid.appendChild(card);
+            });
+
+            // Renderizar slots vazios (máximo 6 slots)
+            const maxSlots = 6;
+            const emptySlots = Math.max(0, maxSlots - userChars.length);
+            
+            for (let i = 0; i < emptySlots; i++) {
+                const emptySlot = createEmptySlot();
+                grid.appendChild(emptySlot);
+            }
+        }
+
+        function renderAllCharacters() {
+            if (!isMaster) return;
+            
+            const grid = document.getElementById('allCharacterGrid');
+            grid.innerHTML = '';
+
+            Object.keys(characters).forEach(username => {
+                if (characters[username].length > 0) {
+                    const userSection = document.createElement('div');
+                    userSection.innerHTML = `<h3 style="color: #4ecdc4; margin: 20px 0;">👤 ${username}</h3>`;
+                    grid.appendChild(userSection);
+
+                    characters[username].forEach((char, index) => {
+                        const card = createCharacterCard(char, index, true, username);
+                        grid.appendChild(card);
+                    });
+                }
+            });
+        }
+
+        function createCharacterCard(char, index, isMasterView, username = null) {
+            const card = document.createElement('div');
+            card.className = 'character-card';
+            
+            const bannerStyle = char.banner ? 
+                `background-image: url('${char.banner}'); background-size: cover; background-position: center;` :
+                'background: linear-gradient(45deg, #667eea, #764ba2);';
+            
+            const avatarContent = char.avatar ? 
+                `<img src="${char.avatar}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">` :
+                '👤';
+
+            card.innerHTML = `
+                <div class="character-banner" style="${bannerStyle}">
+                    <div class="character-avatar">
+                        ${avatarContent}
+                    </div>
+                </div>
+                <div class="character-info">
+                    <div class="character-name">${char.name}</div>
+                    <div class="character-details">
+                        <div><strong>Idade:</strong> ${char.age} anos</div>
+                        <div><strong>Altura:</strong> ${char.height}cm</div>
+                        <div><strong>Peso:</strong> ${char.weight}kg</div>
+                        ${char.selectedBranch ? `<div><strong>Especialização:</strong> ${char.selectedBranch}</div>` : ''}
+                        ${username ? `<div><strong>Player:</strong> ${username}</div>` : ''}
+                    </div>
+                    <span class="race-badge race-${char.race}">${char.race.charAt(0).toUpperCase() + char.race.slice(1)}</span>
+                    ${!isMasterView ? `<div style="margin-top: 15px;">
+                        <button class="btn btn-secondary" onclick="editCharacter(${index})" style="font-size: 0.8em; padding: 8px 16px;">Editar</button>
+                        <button class="btn" onclick="deleteCharacter(${index})" style="font-size: 0.8em; padding: 8px 16px; background: #e74c3c;">Excluir</button>
+                    </div>` : ''}
+                </div>
+            `;
+            
+            return card;
+        }
+
+        function createEmptySlot() {
+            const slot = document.createElement('div');
+            slot.className = 'character-card empty-slot';
+            slot.innerHTML = `
+                <div style="font-size: 48px; margin-bottom: 20px;">➕</div>
+                <h3>Slot Vazio</h3>
+                <p style="margin-bottom: 20px;">Crie um novo personagem</p>
+                <button class="btn" onclick="openCreateModal()">Criar Personagem</button>
+            `;
+            return slot;
+        }
+
+        function openCreateModal() {
+            editingCharIndex = -1;
+            document.getElementById('modalTitle').textContent = 'Criar Novo Personagem';
+            document.getElementById('characterForm').reset();
+            document.getElementById('selectedBranch').value = '';
+            document.getElementById('skillTreeContainer').style.display = 'none';
+            document.getElementById('characterModal').style.display = 'block';
+        }
+
+        function editCharacter(index) {
+            editingCharIndex = index;
+            const char = characters[currentUser][index];
+            
+            document.getElementById('modalTitle').textContent = 'Editar Personagem';
+            document.getElementById('charName').value = char.name;
+            document.getElementById('charAge').value = char.age;
+            document.getElementById('charHeight').value = char.height;
+            document.getElementById('charWeight').value = char.weight;
+            document.getElementById('charRace').value = char.race;
+            document.getElementById('charAvatar').value = char.avatar || '';
+            document.getElementById('charBanner').value = char.banner || '';
+            document.getElementById('selectedBranch').value = char.selectedBranch || '';
+            
+            if (char.race) {
+                showSkillTree();
+                if (char.selectedBranch) {
+                    // Marcar o ramo selecionado
+                    setTimeout(() => {
+                        const branches = document.querySelectorAll('.skill-branch');
+                        branches.forEach(branch => {
+                            if (branch.getAttribute('data-branch') === char.selectedBranch) {
+                                branch.classList.add('selected');
+                            }
+                        });
+                    }, 100);
+                }
+            }
+            
+            document.getElementById('characterModal').style.display = 'block';
+        }
+
+        function deleteCharacter(index) {
+            if (confirm('Tem certeza que deseja excluir este personagem?')) {
+                characters[currentUser].splice(index, 1);
+                renderCharacters();
+            }
+        }
+
+        function showSkillTree() {
+            const race = document.getElementById('charRace').value;
+            const container = document.getElementById('skillTreeContainer');
+            const branchesContainer = document.getElementById('skillBranches');
+            
+            if (!race) {
+                container.style.display = 'none';
+                return;
+            }
+            
+            container.style.display = 'block';
+            branchesContainer.innerHTML = '';
+            
+            const raceSkills = skillTrees[race];
+            Object.keys(raceSkills).forEach(branchKey => {
+                const branch = raceSkills[branchKey];
+                const branchElement = document.createElement('div');
+                branchElement.className = 'skill-branch';
+                branchElement.setAttribute('data-branch', branchKey);
+                branchElement.innerHTML = `
+                    <div style="font-size: 24px; margin-bottom: 10px;">${branch.icon}</div>
+                    <h4>${branch.name}</h4>
+                    <p style="font-size: 0.9em; margin-top: 8px;">${branch.desc}</p>
+                `;
+                
+                branchElement.onclick = () => selectSkillBranch(branchKey, branchElement);
+                branchesContainer.appendChild(branchElement);
+            });
+        }
+
+        function selectSkillBranch(branchKey, element) {
+            // Remover seleção anterior
+            document.querySelectorAll('.skill-branch').forEach(b => b.classList.remove('selected'));
+            
+            // Adicionar nova seleção
+            element.classList.add('selected');
+            document.getElementById('selectedBranch').value = branchKey;
+        }
+
+        function closeModal() {
+            document.getElementById('characterModal').style.display = 'none';
+        }
+
+        // Evento de submissão do formulário
+        document.getElementById('characterForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const charData = {
+                name: document.getElementById('charName').value,
+                age: parseInt(document.getElementById('charAge').value),
+                height: parseInt(document.getElementById('charHeight').value),
+                weight: parseInt(document.getElementById('charWeight').value),
+                race: document.getElementById('charRace').value,
+                avatar: document.getElementById('charAvatar').value,
+                banner: document.getElementById('charBanner').value,
+                selectedBranch: document.getElementById('selectedBranch').value,
+                createdAt: new Date().toISOString()
+            };
+            
+            if (editingCharIndex >= 0) {
+                // Editando personagem existente
+                characters[currentUser][editingCharIndex] = charData;
+            } else {
+                // Criando novo personagem
+                if (characters[currentUser].length >= 6) {
+                    alert('Você atingiu o limite máximo de 6 personagens!');
+                    return;
+                }
+                characters[currentUser].push(charData);
+            }
+            
+            closeModal();
+            renderCharacters();
+            
+            // Feedback visual
+            const message = editingCharIndex >= 0 ? 'Personagem atualizado!' : 'Personagem criado!';
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: #4ecdc4;
+                color: white;
+                padding: 15px 25px;
+                border-radius: 8px;
+                z-index: 10000;
+                font-weight: bold;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                document.body.removeChild(notification);
+            }, 3000);
+        });
+
+        // Fechar modal ao clicar fora
+        window.onclick = function(event) {
+            const modal = document.getElementById('characterModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        };
+    </script>
+</body>
+</html>
